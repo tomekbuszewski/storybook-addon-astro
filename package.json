@@ -1,0 +1,71 @@
+{
+  "name": "storybook-addon-astro",
+  "version": "0.0.1",
+  "description": "Render Astro components in Storybook with automatic controls from Props interfaces",
+  "author": "Tomek",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./preset": "./dist/preset.js",
+    "./preview": "./dist/preview.js"
+  },
+  "keywords": [
+    "storybook-addon",
+    "astro",
+    "storybook",
+    "astro-components"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "prepublishOnly": "pnpm test && pnpm build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@astrojs/compiler": "^3.0.1"
+  },
+  "peerDependencies": {
+    "storybook": "^10.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.8",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^25.5.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "astro": "^6.0.0",
+    "jsdom": "^29.0.1",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.0"
+  },
+  "bundler": {
+    "nodeEntries": [
+      "src/preset.ts"
+    ],
+    "previewEntries": [
+      "src/preview.ts",
+      "src/index.ts"
+    ]
+  },
+  "storybook": {
+    "displayName": "Astro Components",
+    "supportedFrameworks": [
+      "react-vite"
+    ]
+  }
+}
