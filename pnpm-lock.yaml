@@ -11,6 +11,9 @@ importers:
       '@astrojs/compiler':
         specifier: ^3.0.1
         version: 3.0.1
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
       storybook:
         specifier: ^10.0.0
         version: 10.3.1(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)

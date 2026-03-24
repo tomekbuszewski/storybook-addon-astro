@@ -15,6 +15,7 @@ export interface ScriptInfo {
 }
 
 export interface WalkContext {
+  needsClsx: boolean;
   scripts: ScriptInfo[];
   slotNames: string[];
   styles: string[];

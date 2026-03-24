@@ -66,17 +66,17 @@ function elementToReact(node: ElementNode, ctx: WalkContext): string {
 
   if (setHtmlExpr) {
     const extras = { dangerouslySetInnerHTML: `{ __html: ${setHtmlExpr} }` };
-    const attrs = attrsToReact(filterDirectives(node.attributes), extras);
+    const attrs = attrsToReact(filterDirectives(node.attributes), ctx, extras);
     return `React.createElement("${node.name}", ${attrs})`;
   }
 
-  const attrs = attrsToReact(filterDirectives(node.attributes));
+  const attrs = attrsToReact(filterDirectives(node.attributes), ctx);
   const children = childrenToReact(node.children, ctx);
   return `React.createElement("${node.name}", ${attrs}${children})`;
 }
 
 function componentToReact(node: ComponentNode, ctx: WalkContext): string {
-  const attrs = attrsToReact(node.attributes);
+  const attrs = attrsToReact(node.attributes, ctx);
   const children = childrenToReact(node.children, ctx);
   return `React.createElement(${node.name}, ${attrs}${children})`;
 }
@@ -86,7 +86,7 @@ function customElementToReact(
   ctx: WalkContext,
 ): string {
   const { attributes, name } = node;
-  const attrs = attrsToReact(attributes);
+  const attrs = attrsToReact(attributes, ctx);
   const children = childrenToReact(node.children, ctx);
 
   return `React.createElement("${name}", ${attrs}${children})`;
@@ -97,7 +97,7 @@ function fragmentToReact(node: FragmentNode, ctx: WalkContext): string {
 
   if (setHtmlExpr) {
     const extras = { dangerouslySetInnerHTML: `{ __html: ${setHtmlExpr} }` };
-    const attrs = attrsToReact([], extras);
+    const attrs = attrsToReact([], ctx, extras);
     return `React.createElement("span", ${attrs})`;
   }
 
@@ -124,7 +124,7 @@ function textToReact(node: TextNode): string {
 }
 
 function rewriteAstroProps(expr: string): string {
-  return expr.replace(/Astro\.props\.(\w+)/g, "props.$1");
+  return expr.replace(/Astro\.props/g, "props");
 }
 
 function reactAttrName(name: string): string {
@@ -134,6 +134,7 @@ function reactAttrName(name: string): string {
     cellpadding: "cellPadding",
     cellspacing: "cellSpacing",
     class: "className",
+    "class:list": "className",
     colspan: "colSpan",
     crossorigin: "crossOrigin",
     enctype: "encType",
@@ -149,6 +150,7 @@ function reactAttrName(name: string): string {
 
 function attrsToReact(
   attributes: AttributeNode[],
+  ctx: WalkContext,
   extras?: Record<string, string>,
 ): string {
   const parts: string[] = [];
@@ -156,19 +158,27 @@ function attrsToReact(
   for (const attr of attributes) {
     const { kind, value, name } = attr;
     const reactName = reactAttrName(name);
+    const isClassList = name === "class:list";
 
     switch (kind) {
       case "quoted":
         parts.push(`"${reactName}": ${JSON.stringify(value)}`);
         break;
-      case "expression":
-        parts.push(`"${reactName}": ${rewriteAstroProps(value)}`);
+      case "expression": {
+        const expr = rewriteAstroProps(value);
+        if (isClassList) {
+          ctx.needsClsx = true;
+          parts.push(`"${reactName}": clsx(${expr})`);
+        } else {
+          parts.push(`"${reactName}": ${expr}`);
+        }
         break;
+      }
       case "empty":
         parts.push(`"${reactName}": true`);
         break;
       case "spread":
-        parts.push(`...${rewriteAstroProps(value)}`);
+        parts.push(`...${rewriteAstroProps(name)}`);
         break;
       case "shorthand":
         parts.push(`"${reactAttrName(name)}": ${rewriteAstroProps(attr.name)}`);

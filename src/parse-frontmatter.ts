@@ -7,7 +7,7 @@ export function parseFrontmatter(value: string): FrontmatterResult {
 
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed.startsWith("import ")) {
+    if (trimmed.startsWith("import ") && !trimmed.startsWith("import type ")) {
       imports.push(trimmed);
     }
   }

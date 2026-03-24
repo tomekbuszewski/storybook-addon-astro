@@ -86,7 +86,7 @@ function generateModule(ast: RootNode, filePath: string): string {
       ? parseFrontmatter(fmNode.value)
       : { argTypes: {}, imports: [] };
 
-  const ctx: WalkContext = { slotNames: [], styles: [], scripts: [] };
+  const ctx: WalkContext = { needsClsx: false, slotNames: [], styles: [], scripts: [] };
   const templateNodes = ast.children.filter(n => n.type !== FRONTMATTER);
   const bodyExprs = templateNodes
     .map(n => nodeToReact(n, ctx))
@@ -105,6 +105,10 @@ function generateModule(ast: RootNode, filePath: string): string {
 
   const allExprs = [...styleExprs, ...bodyExprs];
   const returnExpr = buildReturnExpr(allExprs);
+
+  if (ctx.needsClsx) {
+    fm.imports.push(`import { clsx } from 'clsx';`);
+  }
 
   return createMarkup(fm.argTypes, componentName, fm.imports, returnExpr, ctx.scripts);
 }
